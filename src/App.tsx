@@ -515,7 +515,7 @@ export default function App() {
 
   /* ── Particle canvas ── */
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const canvas = canvasRef.current!;
     if (!canvas) return;
     const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
     let animId: number;
