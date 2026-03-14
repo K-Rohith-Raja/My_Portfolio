@@ -487,20 +487,51 @@ const STYLES = `
 
   /* RESPONSIVE */
   @media (max-width: 900px) {
-    .pf-nav { padding: 16px 24px; }
-    .pf-nav-links { gap: 18px; }
+    .pf-nav { 
+      padding: 16px 16px;
+      position: relative;
+      z-index: 100;
+    }
+    .pf-nav-links { 
+      gap: 16px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pf-nav-links::-webkit-scrollbar {
+      display: none;
+    }
+    .pf-nav-links { -ms-overflow-style: none; scrollbar-width: none; }
+    .pf-nav-link { white-space: nowrap; flex-shrink: 0; }
     .pf-nav-cta { display: none; }
-    .pf-section { padding: 80px 24px; }
-    .pf-hero { padding: 120px 24px 80px; }
-    .pf-hero-stats { gap: 32px; }
+    .pf-section { padding: 60px 16px; }
+    .pf-hero { padding: 100px 16px 60px; }
+    .pf-hero-stats { gap: 24px; margin-top: 40px; }
     .pf-project-features { grid-template-columns: 1fr; }
     .pf-contact-grid { grid-template-columns: 1fr; gap: 40px; }
-    .pf-project-card { padding: 28px; }
+    .pf-project-card { padding: 24px; }
+    .pf-hero-desc { font-size: 15px; }
+    .pf-form-area { padding: 24px; }
   }
   @media (max-width: 600px) {
-    .pf-hero-name { letter-spacing: -2px; }
+    .pf-hero-name { 
+      letter-spacing: -2px; 
+      font-size: clamp(36px, 8vw, 56px);
+    }
+    .pf-nav { padding: 14px 12px; }
     .pf-nav-links { gap: 12px; }
+    .pf-nav-link { font-size: 13px; }
     .pf-ach-grid { grid-template-columns: 1fr; }
+    .pf-skills-grid { grid-template-columns: 1fr; }
+    .pf-hero-stats { gap: 16px; flex-wrap: wrap; }
+    .pf-stat-num { font-size: 28px; }
+    .pf-stat-label { font-size: 12px; }
+    .pf-hero-cta { flex-direction: column; }
+    .pf-btn-primary, .pf-btn-outline { width: 100%; justify-content: center; }
+    .pf-section-title { font-size: clamp(24px, 5vw, 32px); }
+    .pf-project-header { flex-direction: column; }
+    .pf-project-title { font-size: 20px; }
   }
 `;
 
@@ -520,10 +551,12 @@ export default function App() {
     const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
     let animId: number;
 
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        // Reduce connection distance on mobile
+        // const connectionDist = window.innerWidth < 768 ? 80 : 110;
+      };
     resize();
     window.addEventListener("resize", resize);
 
@@ -563,7 +596,11 @@ export default function App() {
       }
     }
 
-    const particles: Particle[] = Array.from({ length: 130 }, () => new Particle(true));
+    const particleCount = window.innerWidth < 768 ? 60 : 130;
+    const particles: Particle[] = Array.from({ length: particleCount }, () => new Particle(true));
+
+    const isMobile = window.innerWidth < 768;
+    const connectionDist = isMobile ? 80 : 110;
 
     const loop = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -572,14 +609,14 @@ export default function App() {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
           const dy = particles[i].y - particles[j].y;
-          const d = Math.sqrt(dx * dx + dy );
-          if (d < 110) {
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < connectionDist) {
             const a = Math.min(particles[i].alpha, particles[j].alpha) * (1 - d / 200) * 0.35;
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
             ctx.strokeStyle = `rgba(0,212,255,${a})`;
-            ctx.lineWidth = 0.5;
+            ctx.lineWidth = isMobile ? 0.3 : 0.5;
             ctx.stroke();
           }
         }
